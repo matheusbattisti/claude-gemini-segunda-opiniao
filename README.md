@@ -1,6 +1,6 @@
-# Segunda opinião: Claude e Gemini revisando juntos
+# Segunda opinião: o Claude escreve, o Gemini revisa
 
-Uma skill que faz o Claude e o Gemini revisarem o seu projeto em separado, confere cada problema apontado e entrega uma tabela só, com a prova de cada um. Nada é corrigido sem você decidir.
+Uma skill que faz o Claude pedir ao Gemini uma revisão independente do que mudou no seu projeto, confere cada problema apontado e entrega uma tabela com a prova de cada um. Nada é corrigido sem você decidir.
 
 Funciona nos dois sentidos: você pode pedir pelo Claude ou pelo Gemini. Quem recebe o pedido chama o outro.
 
@@ -8,16 +8,33 @@ Material do vídeo do canal Hora de Codar.
 
 ## Por que usar
 
-Quem escreveu o código não enxerga os próprios erros. A IA escreve, testa e diz que está pronto, mas os testes também foram escritos por ela. E cada modelo enxerga coisas diferentes: no meu teste, cada um achou problemas que o outro não viu.
+Quem escreveu o código não enxerga os próprios erros. A IA escreve, testa e diz que está pronto, mas os testes também foram escritos por ela. Outro modelo, que não viu a conversa, olha com outros olhos. E como a leitura pesada fica com ele, a revisão gasta menos do limite do modelo que você usa para escrever.
 
 ## Como funciona
 
 1. Você pede: `Faça a segunda opinião sobre o que mudou neste projeto.`
 2. O modelo que recebeu o pedido chama o outro, que revisa sem ter visto a conversa e só com permissão de leitura.
-3. Enquanto isso, ele faz a própria revisão, sem olhar a do outro.
-4. Ele confere cada apontamento das duas listas, rodando o código.
-5. Você recebe uma tabela com o problema, quem achou, se foi **confirmado** ou **descartado**, e a prova. No fim vem o placar.
-6. Ele pergunta o que corrigir. Não mexe em nada antes disso.
+3. Ele confere cada apontamento, rodando o código.
+4. Você recebe uma tabela com o problema, se foi **confirmado** ou **descartado**, e a prova.
+5. Ele pergunta o que corrigir. Não mexe em nada antes disso.
+
+### Modo em dupla
+
+Para comparar os dois, peça: `Faça a revisão em dupla do que mudou neste projeto.`
+
+Nesse modo os dois revisam em separado, sem um ver a lista do outro. A tabela ganha a coluna **quem achou** e termina com um placar. Acha um pouco mais e gasta mais.
+
+## O que deu no meu teste
+
+O mesmo código, uma funcionalidade de 700 linhas com 34 testes passando, revisado de três jeitos, uma vez cada:
+
+| Jeito | Problemas confirmados | Tempo | Gasto do Claude |
+|---|---|---|---|
+| Claude revisando sozinho | 0 (olhou 11 suspeitas e descartou todas) | 4 min | referência |
+| Segunda opinião (esta skill) | 4 | 3 min 20 s | 54% menor |
+| Em dupla | 5 | 4 min | uns 25% menor |
+
+É uma medição de cada, num projeto pequeno: serve de indício, não de prova. Em outra rodada o Claude sozinho achou 2 problemas.
 
 ## O que você precisa
 
@@ -62,6 +79,12 @@ No Claude ou no `agy`, com o projeto aberto:
 Faça a segunda opinião sobre o que mudou neste projeto.
 ```
 
+Para comparar os dois modelos:
+
+```
+Faça a revisão em dupla do que mudou neste projeto.
+```
+
 Depois da tabela:
 
 ```
@@ -87,9 +110,9 @@ bash .claude/skills/segunda-opiniao/scripts/pedir-revisao.sh gemini develop gemi
 
 ## O que saber antes
 
-- **É lento.** A revisão do outro modelo leva de 3 a 5 minutos. O fluxo inteiro, com a conferência, passa disso.
+- **Leva alguns minutos.** A revisão do outro modelo leva de 3 a 5 minutos.
 - **O resultado varia.** A mesma revisão, rodada duas vezes, não aponta exatamente as mesmas coisas.
-- **O uso conta nos dois lados:** no seu plano do Claude e na sua conta Google do `agy`.
+- **O uso conta nos dois lados:** no seu plano do Claude (a parte menor) e na sua conta Google do `agy`.
 - **O script cria um arquivo `segunda-opiniao.diff` na raiz do projeto** enquanto roda e apaga no fim.
 - A versão do Windows foi testada no Windows 11 com PowerShell 5.1. A versão em bash foi testada no Git Bash do Windows; em macOS e Linux, abra uma issue se algo falhar.
 
