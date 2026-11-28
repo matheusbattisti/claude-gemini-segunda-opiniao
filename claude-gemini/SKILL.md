@@ -1,9 +1,9 @@
 ---
-name: segunda-opiniao
-description: Pede a outro modelo (o Gemini, se você é o Claude; o Claude, se você é o Gemini) uma revisão independente do que mudou no projeto, confere cada apontamento e mostra numa tabela. Use quando terminar uma funcionalidade, antes de dar o trabalho por pronto, ou quando pedirem segunda opinião, revisão cruzada ou revisão em dupla.
+name: claude-gemini
+description: Pede a outro modelo (o Gemini, se você é o Claude; o Claude, se você é o Gemini) uma revisão independente do que mudou no projeto, confere cada apontamento e mostra numa tabela. Use quando terminar uma funcionalidade, antes de dar o trabalho por pronto, ou quando pedirem segunda opinião, revisão cruzada, revisão em dupla ou /claude-gemini.
 ---
 
-# Segunda opinião
+# Claude + Gemini: segunda opinião
 
 Quem escreveu o código não enxerga os próprios erros. Esta skill chama outro modelo, que não viu nada da conversa, para revisar o que mudou. Você só confere o que ele apontar.
 

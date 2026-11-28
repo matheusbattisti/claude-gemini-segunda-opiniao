@@ -12,7 +12,7 @@ Quem escreveu o código não enxerga os próprios erros. A IA escreve, testa e d
 
 ## Como funciona
 
-1. Você pede: `Faça a segunda opinião sobre o que mudou neste projeto.`
+1. Você digita `/claude-gemini` (ou pede: "faça a segunda opinião sobre o que mudou neste projeto").
 2. O modelo que recebeu o pedido chama o outro, que revisa sem ter visto a conversa e só com permissão de leitura.
 3. Ele confere cada apontamento, rodando o código.
 4. Você recebe uma tabela com o problema, se foi **confirmado** ou **descartado**, e a prova.
@@ -20,7 +20,7 @@ Quem escreveu o código não enxerga os próprios erros. A IA escreve, testa e d
 
 ### Modo em dupla
 
-Para comparar os dois, peça: `Faça a revisão em dupla do que mudou neste projeto.`
+Para comparar os dois, digite `/claude-gemini em dupla`.
 
 Nesse modo os dois revisam em separado, sem um ver a lista do outro. A tabela ganha a coluna **quem achou** e termina com um placar. Acha um pouco mais e gasta mais.
 
@@ -48,7 +48,7 @@ O jeito mais simples: abra o seu projeto no Claude e cole este pedido.
 
 ```
 Instale no meu projeto a skill deste repositório: https://github.com/matheusbattisti/claude-gemini-segunda-opiniao
-Copie a pasta segunda-opiniao para .claude/skills e também para .agents/skills. Não altere mais nada.
+Copie a pasta claude-gemini para .claude/skills e também para .agents/skills. Não altere mais nada.
 ```
 
 A pasta `.claude/skills` é onde o Claude procura skills. A pasta `.agents/skills` é onde o Antigravity CLI procura. Com a skill nas duas, você pode pedir por qualquer um.
@@ -56,33 +56,35 @@ A pasta `.claude/skills` é onde o Claude procura skills. A pasta `.agents/skill
 Se preferir fazer à mão, no Windows (PowerShell), na raiz do seu projeto:
 
 ```powershell
-git clone https://github.com/matheusbattisti/claude-gemini-segunda-opiniao $env:TEMP\segunda-opiniao
+git clone https://github.com/matheusbattisti/claude-gemini-segunda-opiniao $env:TEMP\claude-gemini
 New-Item -ItemType Directory -Force .claude\skills, .agents\skills | Out-Null
-Copy-Item -Recurse $env:TEMP\segunda-opiniao\segunda-opiniao .claude\skills\segunda-opiniao
-Copy-Item -Recurse $env:TEMP\segunda-opiniao\segunda-opiniao .agents\skills\segunda-opiniao
+Copy-Item -Recurse $env:TEMP\claude-gemini\claude-gemini .claude\skills\claude-gemini
+Copy-Item -Recurse $env:TEMP\claude-gemini\claude-gemini .agents\skills\claude-gemini
 ```
 
 No macOS e no Linux:
 
 ```bash
-git clone https://github.com/matheusbattisti/claude-gemini-segunda-opiniao /tmp/segunda-opiniao
+git clone https://github.com/matheusbattisti/claude-gemini-segunda-opiniao /tmp/claude-gemini
 mkdir -p .claude/skills .agents/skills
-cp -r /tmp/segunda-opiniao/segunda-opiniao .claude/skills/segunda-opiniao
-cp -r /tmp/segunda-opiniao/segunda-opiniao .agents/skills/segunda-opiniao
+cp -r /tmp/claude-gemini/claude-gemini .claude/skills/claude-gemini
+cp -r /tmp/claude-gemini/claude-gemini .agents/skills/claude-gemini
 ```
 
 ## Uso
 
-No Claude ou no `agy`, com o projeto aberto:
+No Claude ou no `agy`, com o projeto aberto, numa conversa nova:
 
 ```
-Faça a segunda opinião sobre o que mudou neste projeto.
+/claude-gemini
 ```
+
+Se a skill não aparecer na lista ao digitar a barra, abra uma conversa nova: ela é carregada quando a conversa começa.
 
 Para comparar os dois modelos:
 
 ```
-Faça a revisão em dupla do que mudou neste projeto.
+/claude-gemini em dupla
 ```
 
 Depois da tabela:
@@ -101,11 +103,11 @@ O script da skill aceita, além de quem é o outro revisor:
 | modelo do Gemini | `gemini-4-neon-medium` | modelo e esforço; rode `agy models` para ver a lista |
 
 ```powershell
-.\.claude\skills\segunda-opiniao\scripts\pedir-revisao.ps1 -Outro gemini -Base develop -ModeloGemini gemini-4-neon-high
+.\.claude\skills\claude-gemini\scripts\pedir-revisao.ps1 -Outro gemini -Base develop -ModeloGemini gemini-4-neon-high
 ```
 
 ```bash
-bash .claude/skills/segunda-opiniao/scripts/pedir-revisao.sh gemini develop gemini-4-neon-high
+bash .claude/skills/claude-gemini/scripts/pedir-revisao.sh gemini develop gemini-4-neon-high
 ```
 
 ## O que saber antes
