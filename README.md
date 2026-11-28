@@ -1,122 +1,122 @@
-# Segunda opinião: o Claude escreve, o Gemini revisa
+# Claude + Gemini: os dois trabalhando no mesmo projeto
 
-Uma skill que faz o Claude pedir ao Gemini uma revisão independente do que mudou no seu projeto, confere cada problema apontado e entrega uma tabela com a prova de cada um. Nada é corrigido sem você decidir.
-
-Funciona nos dois sentidos: você pode pedir pelo Claude ou pelo Gemini. Quem recebe o pedido chama o outro.
+Uma skill que põe o Claude e o Gemini para trabalhar juntos. O Claude comanda, o Gemini constrói, e um revisa o que o outro escreveu. Tudo por pedidos simples, sem editor de código.
 
 Material do vídeo do canal Hora de Codar.
 
+## O que ela faz
+
+| Você digita | O que acontece |
+|---|---|
+| `/claude-gemini construir ...` | O Claude escreve o pedido detalhado, manda o Gemini construir, confere o resultado e salva um ponto no Git |
+| `/claude-gemini` | O Gemini revisa o que mudou no projeto, sem ter visto a conversa. O Claude confere cada problema apontado e mostra uma tabela com a prova |
+| `/claude-gemini em dupla` | Os dois revisam em separado e a tabela mostra quem achou o quê, com placar |
+
+Nada é corrigido sem você decidir.
+
 ## Por que usar
 
-Quem escreveu o código não enxerga os próprios erros. A IA escreve, testa e diz que está pronto, mas os testes também foram escritos por ela. Outro modelo, que não viu a conversa, olha com outros olhos. E como a leitura pesada fica com ele, a revisão gasta menos do limite do modelo que você usa para escrever.
-
-## Como funciona
-
-1. Você digita `/claude-gemini` (ou pede: "faça a segunda opinião sobre o que mudou neste projeto").
-2. O modelo que recebeu o pedido chama o outro, que revisa sem ter visto a conversa e só com permissão de leitura.
-3. Ele confere cada apontamento, rodando o código.
-4. Você recebe uma tabela com o problema, se foi **confirmado** ou **descartado**, e a prova.
-5. Ele pergunta o que corrigir. Não mexe em nada antes disso.
-
-### Modo em dupla
-
-Para comparar os dois, digite `/claude-gemini em dupla`.
-
-Nesse modo os dois revisam em separado, sem um ver a lista do outro. A tabela ganha a coluna **quem achou** e termina com um placar. Acha um pouco mais e gasta mais.
-
-## O que deu no meu teste
-
-O mesmo código, uma funcionalidade de 700 linhas com 34 testes passando, revisado de três jeitos, uma vez cada:
-
-| Jeito | Problemas confirmados | Tempo | Gasto do Claude |
-|---|---|---|---|
-| Claude revisando sozinho | 0 (olhou 11 suspeitas e descartou todas) | 4 min | referência |
-| Segunda opinião (esta skill) | 4 | 3 min 20 s | 54% menor |
-| Em dupla | 5 | 4 min | uns 25% menor |
-
-É uma medição de cada, num projeto pequeno: serve de indício, não de prova. Em outra rodada o Claude sozinho achou 2 problemas.
+- **Quem escreve não enxerga os próprios erros.** A IA escreve, testa e diz que está pronto, mas os testes também foram escritos por ela. Outro modelo, que não viu a conversa, olha com outros olhos.
+- **Poupa o seu limite do Claude.** A parte pesada, escrever muito código ou ler o projeto inteiro, fica com o Gemini, na sua conta Google.
 
 ## O que você precisa
 
 - [Claude](https://claude.com/download), no aplicativo de computador (aba Code) ou no Claude Code pelo terminal
 - [Antigravity CLI](https://antigravity.google/docs/install?tab=cli), o comando `agy`, instalado e logado com a sua conta Google. É por ele que o Gemini roda
-- Git, com o projeto num repositório e o trabalho numa branch diferente da `main`
+- Git instalado
 
 ## Instalação
 
-O jeito mais simples: abra o seu projeto no Claude e cole este pedido.
+Abra a pasta do seu projeto no Claude (pode ser uma pasta vazia) e cole este pedido:
 
 ```
 Instale no meu projeto a skill deste repositório: https://github.com/matheusbattisti/claude-gemini-segunda-opiniao
 Copie a pasta claude-gemini para .claude/skills e também para .agents/skills. Não altere mais nada.
 ```
 
-A pasta `.claude/skills` é onde o Claude procura skills. A pasta `.agents/skills` é onde o Antigravity CLI procura. Com a skill nas duas, você pode pedir por qualquer um.
+Depois abra uma conversa nova: a skill é carregada quando a conversa começa.
 
-Se preferir fazer à mão, no Windows (PowerShell), na raiz do seu projeto:
+A pasta `.claude/skills` é onde o Claude procura skills. A pasta `.agents/skills` é onde o Antigravity CLI procura.
+
+Se preferir fazer à mão, no Windows (PowerShell), na pasta do seu projeto:
 
 ```powershell
-git clone https://github.com/matheusbattisti/claude-gemini-segunda-opiniao $env:TEMP\claude-gemini
+git clone https://github.com/matheusbattisti/claude-gemini-segunda-opiniao $env:TEMP\claude-gemini-skill
 New-Item -ItemType Directory -Force .claude\skills, .agents\skills | Out-Null
-Copy-Item -Recurse $env:TEMP\claude-gemini\claude-gemini .claude\skills\claude-gemini
-Copy-Item -Recurse $env:TEMP\claude-gemini\claude-gemini .agents\skills\claude-gemini
+Copy-Item -Recurse $env:TEMP\claude-gemini-skill\claude-gemini .claude\skills\claude-gemini
+Copy-Item -Recurse $env:TEMP\claude-gemini-skill\claude-gemini .agents\skills\claude-gemini
 ```
 
 No macOS e no Linux:
 
 ```bash
-git clone https://github.com/matheusbattisti/claude-gemini-segunda-opiniao /tmp/claude-gemini
+git clone https://github.com/matheusbattisti/claude-gemini-segunda-opiniao /tmp/claude-gemini-skill
 mkdir -p .claude/skills .agents/skills
-cp -r /tmp/claude-gemini/claude-gemini .claude/skills/claude-gemini
-cp -r /tmp/claude-gemini/claude-gemini .agents/skills/claude-gemini
+cp -r /tmp/claude-gemini-skill/claude-gemini .claude/skills/claude-gemini
+cp -r /tmp/claude-gemini-skill/claude-gemini .agents/skills/claude-gemini
 ```
 
 ## Uso
 
-No Claude ou no `agy`, com o projeto aberto, numa conversa nova:
+### 1. Mandar o Gemini construir
+
+```
+/claude-gemini construir um sistema de reserva de quadras esportivas: três quadras, horários das 8h às 22h, reserva com o nome do cliente, uma página web simples e testes
+```
+
+O Claude vira o chefe: detalha o pedido, chama o Gemini, espera, roda os testes e salva um ponto no Git. Leva de 5 a 10 minutos.
+
+### 2. Pedir a segunda opinião
+
+Depois de qualquer mudança no projeto, feita pelo Claude ou por você:
 
 ```
 /claude-gemini
 ```
 
-Se a skill não aparecer na lista ao digitar a barra, abra uma conversa nova: ela é carregada quando a conversa começa.
+A revisão olha o que mudou desde o último ponto salvo (commit), ou em relação à branch `main` se você trabalha em outra branch. Leva de 3 a 5 minutos.
 
-Para comparar os dois modelos:
+### 3. Comparar os dois
 
 ```
 /claude-gemini em dupla
 ```
 
-Depois da tabela:
+### 4. Corrigir
 
 ```
 Corrija todos os confirmados, com um teste para cada um, e rode os testes.
 ```
 
-## Ajustes
+A revisão também funciona no sentido contrário: pedindo pelo `agy`, é o Gemini que chama o Claude para revisar.
 
-O script da skill aceita, além de quem é o outro revisor:
+## O que deu no meu teste
 
-| O que | Padrão | Para que serve |
+Uma pasta vazia, três pedidos em sequência, uma vez cada (28/11/2026):
+
+| Etapa | Quem escreveu | Resultado | Tempo |
+|---|---|---|---|
+| Construir o sistema | Gemini, a mando do Claude | pronto, 11 testes passando | 8 min |
+| Ampliar com cinco regras novas | Claude | 27 testes passando | 7 min |
+| Segunda opinião | Gemini revisa, Claude confere | 4 problemas reais, os 4 confirmados | 4 min |
+
+Em outro teste, com o mesmo código revisado de três jeitos:
+
+| Jeito | Problemas confirmados | Gasto do Claude |
 |---|---|---|
-| base | `main` | com qual branch comparar |
-| modelo do Gemini | `gemini-4-neon-medium` | modelo e esforço; rode `agy models` para ver a lista |
+| Claude revisando sozinho | 0 (olhou 11 suspeitas e descartou todas) | referência |
+| Segunda opinião | 4 | 54% menor |
+| Em dupla | 5 | uns 25% menor |
 
-```powershell
-.\.claude\skills\claude-gemini\scripts\pedir-revisao.ps1 -Outro gemini -Base develop -ModeloGemini gemini-4-neon-high
-```
-
-```bash
-bash .claude/skills/claude-gemini/scripts/pedir-revisao.sh gemini develop gemini-4-neon-high
-```
+É uma medição de cada, num projeto pequeno: serve de indício, não de prova. O resultado muda a cada vez que roda.
 
 ## O que saber antes
 
-- **Leva alguns minutos.** A revisão do outro modelo leva de 3 a 5 minutos.
-- **O resultado varia.** A mesma revisão, rodada duas vezes, não aponta exatamente as mesmas coisas.
+- **Leva alguns minutos.** O outro modelo trabalha de 3 a 10 minutos por pedido.
 - **O uso conta nos dois lados:** no seu plano do Claude (a parte menor) e na sua conta Google do `agy`.
-- **O script cria um arquivo `segunda-opiniao.diff` na raiz do projeto** enquanto roda e apaga no fim.
-- A versão do Windows foi testada no Windows 11 com PowerShell 5.1. A versão em bash foi testada no Git Bash do Windows; em macOS e Linux, abra uma issue se algo falhar.
+- **No modo construir, o Gemini cria e altera arquivos da pasta do projeto.** Na revisão, ele roda só para ler.
+- **O script da revisão cria um arquivo `segunda-opiniao.diff` na raiz do projeto** enquanto roda e apaga no fim.
+- A versão do Windows foi testada no Windows 11 com PowerShell 5.1. A versão em bash da revisão foi testada no Git Bash do Windows; a de construir e o uso em macOS e Linux não foram testados. Abra uma issue se algo falhar.
 
 ## Licença
 

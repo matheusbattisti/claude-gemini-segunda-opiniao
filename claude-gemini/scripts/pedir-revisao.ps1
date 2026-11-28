@@ -1,24 +1,31 @@
-# Pede a outro modelo uma revisao do que mudou no projeto em relacao a main e mostra a resposta.
+# Pede a outro modelo uma revisao do que mudou no projeto e mostra a resposta.
 #   -Outro gemini : chama o Gemini pelo Antigravity CLI (agy). Use quando quem pede e o Claude.
 #   -Outro claude : chama o Claude pelo Claude Code (claude). Use quando quem pede e o Gemini.
 # O outro modelo roda so para ler: ele nao altera nenhum arquivo.
 param(
   [Parameter(Mandatory = $true)][ValidateSet('gemini', 'claude')][string]$Outro,
-  [string]$Base = 'main',
+  [string]$Base = '',
   [string]$ModeloGemini = 'gemini-4-neon-medium'
 )
 $comando = if ($Outro -eq 'gemini') { 'agy' } else { 'claude' }
 $nomeDoOutro = if ($Outro -eq 'gemini') { 'o Antigravity CLI (agy)' } else { 'o Claude Code (claude)' }
 if (-not (Get-Command $comando -ErrorAction SilentlyContinue)) { Write-Output "ERRO: $nomeDoOutro nao esta instalado."; exit 1 }
+if (-not (git rev-parse --is-inside-work-tree 2>$null)) { Write-Output 'ERRO: esta pasta nao tem Git. Rode "git init", faca um commit do que ja existe e tente de novo depois da proxima mudanca.'; exit 1 }
 
-# Tudo o que mudou desde a main: o que ja foi commitado na branch e o que ainda esta so nos arquivos.
+# Com o que comparar: a branch main, se voce esta em outra branch; senao, o ultimo commit.
+if (-not $Base) {
+  $atual = git branch --show-current
+  $temMain = git rev-parse --verify --quiet main 2>$null
+  if ($temMain -and $atual -ne 'main') { $Base = 'main' } else { $Base = 'HEAD' }
+}
+# Entra o que ja foi commitado na branch e o que ainda esta so nos arquivos.
 # Os arquivos novos entram no diff so durante a comparacao, e as pastas de skills ficam de fora.
 $fora = @(':(exclude).claude', ':(exclude).agents')
 $novos = @(git ls-files --others --exclude-standard -- . $fora)
 if ($novos) { git add -N -- $novos 2>$null }
 $diff = git diff $Base -- . $fora
 if ($novos) { git reset -q -- $novos 2>$null }
-if (-not $diff) { Write-Output "ERRO: nao ha diferenca em relacao a $Base."; exit 1 }
+if (-not $diff) { Write-Output "ERRO: nao ha nada novo para revisar (comparei com $Base). A revisao olha o que mudou desde a main ou desde o ultimo commit."; exit 1 }
 
 # O diff vai num arquivo temporario dentro do projeto, apagado no fim.
 $nome = 'segunda-opiniao.diff'
